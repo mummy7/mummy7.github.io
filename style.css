@@ -72,6 +72,8 @@ h1 {
   letter-spacing: -0.055em;
 }
 
+.chinese-name { display: inline-block; font-size: clamp(1.25rem, 2.5vw, 2rem); letter-spacing: normal; }
+
 .intro { max-width: 27rem; line-height: 1.95; color: #414141; }
 .cat-corner {
   width: 100%;
