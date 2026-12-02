@@ -6,35 +6,67 @@
   <meta name="description" content="Yi Nai 的个人学术主页，收录公开代码与学习资料。">
   <title>Yi Nai · 学术主页</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./page.js" defer></script>
 </head>
-<body>
+<body id="top">
   <header class="masthead">
-    <span>个人学术主页</span>
-    <a href="https://github.com/mummy7">GitHub</a>
+    <div class="masthead-inner">
+      <a class="monogram" href="#top" aria-label="Yi Nai，返回页首">yn.</a>
+      <nav aria-label="主导航">
+        <a href="#profile">简介</a>
+        <a href="#materials">资料</a>
+        <a lang="en" href="https://github.com/mummy7">GitHub</a>
+      </nav>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
   </header>
 
   <main>
-    <section class="profile" aria-labelledby="name">
-      <h1 id="name">Yi Nai</h1>
-      <!-- 后续可在姓名下补充所属机构，在此段写入个人简介与研究方向。 -->
-      <p>这里收录了我的公开代码与学习资料，包括数字逻辑电路学习系统和 GitHub 入门练习。</p>
+    <section id="profile" class="profile" aria-labelledby="name">
+      <div class="identity">
+        <p class="subtitle">个人学术主页</p>
+        <h1 id="name" lang="en">Yi Nai</h1>
+        <!-- 可在此处补充所属机构与研究方向。 -->
+        <p class="intro">这里收录了我的公开代码与学习资料，包括数字逻辑电路学习系统和 GitHub 入门练习。</p>
+      </div>
+      <canvas class="surface" width="480" height="320" aria-hidden="true"></canvas>
     </section>
 
-    <!-- 有论文后，在此处添加“论文与出版物”一节，依次列出题目、作者、发表信息及链接。 -->
-
-    <section aria-labelledby="materials">
-      <h2 id="materials">代码与学习资料</h2>
-      <dl>
-        <dt><a href="https://github.com/mummy7/MAS_learning">多智能体学习平台</a></dt>
-        <dd>面向数字逻辑电路的学习系统，派生自 <a href="https://github.com/wenuanhappy/MAS_learning">wenuanhappy/MAS_learning</a>。</dd>
-
-        <dt><a href="https://github.com/mummy7/skills-introduction-to-github">GitHub 入门练习</a></dt>
-        <dd>GitHub Skills 入门课程的练习仓库。</dd>
-
-        <dt><a href="https://github.com/mummy7/dubbing" lang="en">Dubbing</a></dt>
-        <dd>派生自 <a href="https://github.com/GuitarheroX/dubbing">GuitarheroX/dubbing</a>。</dd>
-      </dl>
+    <!-- 有论文后，可在此处添加“论文与出版物”。 -->
+    <section id="materials" class="materials" aria-labelledby="materials-title">
+      <div class="section-heading">
+        <h2 id="materials-title">代码与学习资料</h2>
+        <span class="count">3 项</span>
+      </div>
+      <details open>
+        <summary>多智能体学习平台<span class="kind">派生仓库</span></summary>
+        <div class="description">
+          <p>面向数字逻辑电路的学习系统。</p>
+          <div class="links">
+            <a href="https://github.com/mummy7/MAS_learning">项目仓库</a>
+            <a href="https://github.com/wenuanhappy/MAS_learning">上游仓库</a>
+          </div>
+        </div>
+      </details>
+      <details>
+        <summary>GitHub 入门练习<span class="kind">课程练习</span></summary>
+        <div class="description">
+          <p>GitHub Skills 入门课程的练习仓库。</p>
+          <a href="https://github.com/mummy7/skills-introduction-to-github">项目仓库</a>
+        </div>
+      </details>
+      <details>
+        <summary><span lang="en">Dubbing</span><span class="kind">派生仓库</span></summary>
+        <div class="description">
+          <p>派生自 GuitarheroX 的 dubbing 项目。</p>
+          <div class="links">
+            <a href="https://github.com/mummy7/dubbing">项目仓库</a>
+            <a href="https://github.com/GuitarheroX/dubbing">上游仓库</a>
+          </div>
+        </div>
+      </details>
     </section>
   </main>
+  <footer><span lang="en">Yi Nai</span><a href="#top">回到顶部</a></footer>
 </body>
 </html>
