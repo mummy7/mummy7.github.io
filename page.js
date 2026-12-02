@@ -28,7 +28,6 @@ function initCat() {
   let lastTime = 0;
   let pettedUntil = 0;
   let frame = 0;
-  let pointer = null;
   let replanning = false;
   let layout = null;
   let atHome = true;
@@ -83,7 +82,6 @@ function initCat() {
   }
 
   function stop() {
-    pointer = null;
     goal = leap ? leap.end : point;
     path = [];
     replanning = false;
@@ -102,14 +100,6 @@ function initCat() {
     const dt = Math.min((now - lastTime) / 1000, 0.045);
     lastTime = now;
     layout ||= measureCatLines();
-    if (pointer) {
-      const { x, y } = pointer;
-      pointer = null;
-      const next = layout.destination(x, y);
-      if (next) moveTo(next);
-      else if (layout.clearAt(point.x, point.y)) stop();
-    }
-
     if (atHome) goal = point = homePoint();
     if (motion.matches) {
       if (Math.abs(goal.x - point.x) > 2) facing = Math.sign(goal.x - point.x);
@@ -184,13 +174,6 @@ function initCat() {
     status.textContent = '小黑猫抬头蹭了蹭你的手。';
   }
 
-  document.addEventListener('pointermove', event => {
-    if (event.pointerType === 'touch' || event.buttons) return;
-    if (nearCat(event.clientX, event.clientY)) return;
-    pointer = { x: event.clientX, y: event.clientY };
-    schedule();
-  }, { passive: true });
-  document.addEventListener('pointerdown', stop, { passive: true });
   document.addEventListener('click', event => {
     // Never consume navigation, text selection, or a disclosure-row click.
     if (event.target.closest('a, button, summary, input') || !getSelection().isCollapsed) return;

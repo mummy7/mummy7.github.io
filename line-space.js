@@ -1,4 +1,4 @@
-// Measure once per layout change. Pointer movement only consults these snapshots.
+// Measure once per layout change. Click destinations and routes reuse these snapshots.
 window.measureCatLines = function measureCatLines() {
   const excluded = '.cat-corner, .cat-sprite, .visually-hidden, [hidden], [aria-hidden="true"], script, style';
   const lines = [];

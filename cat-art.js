@@ -3,15 +3,19 @@ window.drawCat = (() => {
   const turn = Math.PI * 2;
   const mix = (a, b, t) => a + (b - a) * t;
   const head = new Path2D(`
-    M -8 9
-    C -15 6 -18 -1 -16 -9
-    Q -17 -16 -16 -22 Q -16 -24 -14 -23
-    L -6 -17 Q -1 -19 4 -18
-    Q 9 -22 13 -25 Q 15 -26 15 -23
-    L 14 -14 Q 19 -10 19 -6
-    Q 20 -3 24 -2 Q 26 -1 23 1
-    Q 23 3 20 4 Q 19 7 13 8
-    Q 8 9 8 14 L -6 15 Z`);
+    M -7 15
+    C -14 13 -20 8 -20 0
+    C -21 -5 -20 -10 -17 -14
+    C -18 -18 -19 -23 -16 -24
+    C -13 -25 -9 -20 -6 -18
+    C -3 -19 2 -19 5 -18
+    C 8 -20 11 -24 14 -23
+    C 17 -22 16 -17 15 -14
+    C 19 -11 21 -8 21 -5
+    C 21 -2 24 -2 24 1
+    C 24 6 19 10 14 11
+    C 10 12 9 14 7 16
+    C 3 18 -3 18 -7 15 Z`);
 
   function paw(ctx, hipX, hipY, phase, hind, rest, jump, far) {
     // The planted paw travels backward at constant speed relative to the body.
@@ -86,20 +90,21 @@ window.drawCat = (() => {
     paw(ctx, hipX - 2, hipY, stride, true, sit, jump, false);
     paw(ctx, shoulderX - 1, shoulderY, stride + Math.PI * 1.48, false, sit, jump, false);
 
-    const neckX = pose(23, 11);
+    const neckX = pose(22, 9);
     const neckY = pose(-39, -40) - bob;
     ctx.beginPath();
-    ctx.moveTo(neckX + 7, neckY + 1);
-    ctx.bezierCurveTo(shoulderX + 13, shoulderY + 1, shoulderX + 7,
-                      pose(-20, -15), shoulderX + 1, pose(-20, -13));
-    ctx.bezierCurveTo(pose(3, 5), pose(-16, -6), pose(-4, 1),
-                      pose(-24, -1), pose(-13, -9), pose(-23, -1));
-    ctx.bezierCurveTo(pose(-22, -31), pose(-20, 1), pose(-35, -35),
-                      hipY + 9, hipX - 10, hipY - 2);
-    ctx.bezierCurveTo(hipX - 7, pose(-47, -35) + bob,
-                      pose(-14, -13), pose(-45, -36) + bob, pose(-3, -5), pose(-43, -39));
-    ctx.bezierCurveTo(pose(6, 0), pose(-42, -42), neckX - 9,
-                      neckY - 7, neckX, neckY - 8);
+    ctx.moveTo(neckX + 7, neckY - 2);
+    // Under the chest, the belly and haunch form one soft, unbroken curve.
+    ctx.bezierCurveTo(pose(31, 22), pose(-27, -22), pose(24, 20), pose(-18, -4),
+                      pose(12, 6), pose(-18, -2));
+    ctx.bezierCurveTo(pose(4, -7), pose(-15, 0), pose(-7, -22), pose(-15, 1),
+                      pose(-17, -28), pose(-18, -5));
+    ctx.bezierCurveTo(pose(-28, -35), pose(-18, -10), pose(-35, -34), pose(-24, -22),
+                      pose(-33, -28), pose(-34, -29));
+    ctx.bezierCurveTo(pose(-32, -23), pose(-45, -36) + bob,
+                      pose(-21, -16), pose(-49, -40) + bob, pose(-12, -7), pose(-49, -41));
+    ctx.bezierCurveTo(pose(-1, 0), pose(-50, -42), neckX - 8, neckY - 8,
+                      neckX + 2, neckY - 10);
     ctx.closePath();
     ctx.fill();
 
