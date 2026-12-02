@@ -139,7 +139,8 @@ function initCat() {
       const step = Math.min(remaining, dt * speed);
       if (remaining > 0.1) facing = Math.sign(dx);
       point = { x: point.x + facing * step, y: point.y };
-      stride += step / (6.8 * 0.56);
+      // About 47 screen pixels per full stride at this sprite size.
+      stride += step * (2 * Math.PI / 47);
       if (step >= remaining) { point = next; path.shift(); }
     } else {
       speed = 0;

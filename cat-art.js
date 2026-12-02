@@ -1,117 +1,142 @@
-// The origin is between the paws at ground level; poses face right.
+// Original animation studies the profile of Karen Arnold's "Cat Walking Black
+// Silhouette": https://www.publicdomainpictures.net/en/view-image.php?image=191485
+// Coordinates below face left. The page renderer expects a right-facing pose.
 window.drawCat = (() => {
-  const turn = Math.PI * 2;
   const mix = (a, b, t) => a + (b - a) * t;
-  const head = new Path2D(`
-    M -7 15
-    C -14 13 -20 8 -20 0
-    C -21 -5 -20 -10 -17 -14
-    C -18 -18 -19 -23 -16 -24
-    C -13 -25 -9 -20 -6 -18
-    C -3 -19 2 -19 5 -18
-    C 8 -20 11 -24 14 -23
-    C 17 -22 16 -17 15 -14
-    C 19 -11 21 -8 21 -5
-    C 21 -2 24 -2 24 1
-    C 24 6 19 10 14 11
-    C 10 12 9 14 7 16
-    C 3 18 -3 18 -7 15 Z`);
 
-  function paw(ctx, hipX, hipY, phase, hind, rest, jump, far) {
-    // The planted paw travels backward at constant speed relative to the body.
-    // During swing it returns heel-first, then lowers the toes for contact.
-    const cycle = ((phase / turn) % 1 + 1) % 1;
-    const planted = cycle < 0.6;
-    const swing = (cycle - 0.6) / 0.4;
-    const travel = planted ? 13 - 26 * cycle / 0.6 : -13 * Math.cos(Math.PI * swing);
-    const lift = planted ? 0 : 7 * Math.sin(Math.PI * swing) ** 1.3;
-    const seatedX = hind ? -8 : 22;
-    const tipX = mix(mix(hipX + travel, seatedX + (far ? 3 : 0), rest),
-                     hipX + (hind ? 10 : 8), jump);
-    const tipY = mix(-lift * (1 - rest), -12, jump);
-    const bend = hind ? -5 : -2;
-    const hockX = mix(hipX, tipX, 0.7) + bend;
-    const hockY = mix(hipY, tipY, 0.66);
-    const kneeX = hind ? hipX + 9 : hipX - 2;
-    const kneeY = mix(hipY, hockY, 0.6);
-    const thigh = hind ? 8 : 5;
+  // Each row is a cubic segment. Corresponding points describe the same
+  // joint or contour in every pose, including the pads at the end of a paw.
+  const foreReach = [
+    [158, 187], [165, 185, 191, 190, 207, 214],
+    [204, 228, 189, 235, 176, 237], [161, 243, 149, 258, 135, 264],
+    [121, 273, 113, 286, 102, 289], [95, 291, 87, 285, 91, 279],
+    [93, 275, 99, 276, 104, 272], [119, 258, 139, 240, 144, 229],
+    [148, 217, 144, 205, 150, 195]
+  ];
+  const foreTrail = [
+    [183, 186], [203, 183, 229, 190, 243, 210],
+    [241, 225, 241, 236, 245, 248], [249, 261, 253, 277, 247, 284],
+    [245, 288, 239, 289, 232, 289], [225, 290, 223, 285, 227, 281],
+    [229, 278, 232, 278, 234, 276], [232, 265, 227, 249, 223, 242],
+    [214, 234, 200, 230, 187, 226]
+  ];
+  const foreSit = [
+    [198, 155], [211, 151, 226, 160, 225, 178],
+    [217, 194, 208, 208, 206, 226], [204, 244, 200, 262, 198, 275],
+    [197, 283, 193, 289, 185, 289], [178, 290, 171, 287, 173, 282],
+    [175, 277, 182, 277, 185, 273], [187, 255, 189, 241, 189, 223],
+    [187, 202, 190, 178, 192, 166]
+  ];
+  const hindReach = [
+    [285, 185], [304, 174, 344, 177, 357, 194],
+    [365, 216, 350, 232, 357, 246], [363, 253, 362, 258, 357, 264],
+    [346, 277, 337, 287, 322, 289], [313, 291, 303, 289, 306, 282],
+    [307, 277, 313, 275, 319, 276], [325, 271, 334, 265, 335, 260],
+    [332, 252, 321, 242, 309, 234]
+  ];
+  const hindTrail = [
+    [325, 172], [352, 160, 374, 160, 381, 179],
+    [386, 201, 393, 206, 405, 212], [416, 215, 418, 231, 422, 242],
+    [429, 255, 437, 267, 433, 277], [432, 283, 423, 282, 420, 276],
+    [417, 269, 416, 260, 411, 254], [406, 244, 400, 240, 390, 238],
+    [374, 234, 359, 234, 347, 220]
+  ];
+  const hindSit = [
+    [251, 207], [281, 180, 312, 204, 315, 231],
+    [318, 250, 310, 264, 301, 272], [291, 281, 277, 285, 262, 287],
+    [249, 289, 240, 289, 233, 289], [225, 289, 221, 286, 224, 281],
+    [227, 276, 234, 276, 240, 274], [247, 270, 253, 261, 253, 253],
+    [252, 241, 246, 232, 240, 228]
+  ];
 
+  const longBack = [
+    [166, 153], [182, 156, 185, 148, 198, 147],
+    [211, 144, 219, 151, 231, 147], [268, 135, 290, 139, 319, 141],
+    [342, 143, 350, 126, 362, 137], [373, 144, 363, 151, 371, 162],
+    [395, 186, 379, 221, 356, 229], [332, 240, 312, 235, 294, 231],
+    [271, 226, 254, 228, 237, 224], [219, 224, 202, 231, 185, 232],
+    [158, 237, 146, 219, 146, 200], [146, 188, 154, 166, 166, 153]
+  ];
+  const tuckedBack = [
+    [195, 104], [205, 106, 212, 111, 221, 117],
+    [228, 122, 235, 132, 243, 140], [256, 154, 275, 164, 289, 178],
+    [301, 189, 308, 204, 312, 217], [317, 228, 317, 242, 314, 251],
+    [311, 261, 302, 271, 291, 278], [275, 286, 248, 288, 235, 282],
+    [222, 277, 225, 263, 226, 252], [227, 236, 218, 218, 205, 203],
+    [191, 186, 181, 167, 180, 151], [178, 135, 185, 116, 195, 104]
+  ];
+  const face = new Path2D(`
+    M 188 153 C 175 155 167 151 151 151
+    Q 135 152 126 142 Q 120 135 123 146
+    L 124 149 Q 111 139 118 151 Q 122 155 116 160
+    C 109 165 107 169 107 177 Q 106 183 104 187
+    Q 103 192 110 195 Q 116 199 136 196
+    C 141 194 146 198 152 202 L 173 213 L 199 186 Z`);
+  const tail = new Path2D(`
+    M 313 147 C 340 146 344 129 367 119
+    C 390 109 399 103 392 75 C 387 58 388 48 398 37
+    C 406 29 420 27 422 32 C 423 38 415 46 411 52
+    C 405 64 416 76 412 96 C 410 112 402 120 391 129
+    C 376 142 369 150 364 168 C 351 183 326 181 313 147 Z`);
+
+  function fillContour(ctx, from, to, amount, seated, sit, transformPoint) {
     ctx.beginPath();
-    ctx.moveTo(hipX - thigh, hipY - 2);
-    ctx.quadraticCurveTo(hipX - thigh, kneeY, hockX - 3, hockY);
-    ctx.quadraticCurveTo(hockX - 2, hockY + 5, tipX - 3, tipY - 3);
-    ctx.quadraticCurveTo(tipX - 4, tipY, tipX, tipY);
-    ctx.lineTo(tipX + 4, tipY);
-    ctx.quadraticCurveTo(tipX + 7, tipY, tipX + 5, tipY - 2.5);
-    ctx.quadraticCurveTo(tipX + 4, tipY - 4, tipX + 1, tipY - 4);
-    ctx.lineTo(hockX + 2, hockY);
-    ctx.quadraticCurveTo(kneeX + 5, kneeY, hipX + thigh, hipY);
+    for (let i = 0; i < from.length; i++) {
+      const row = [];
+      for (let j = 0; j < from[i].length; j += 2) {
+        let x = mix(from[i][j], to[i][j], amount);
+        let y = mix(from[i][j + 1], to[i][j + 1], amount);
+        if (seated) {
+          x = mix(x, seated[i][j], sit);
+          y = mix(y, seated[i][j + 1], sit);
+        }
+        row.push(...(transformPoint ? transformPoint(x, y) : [x, y]));
+      }
+      if (i === 0) ctx.moveTo(...row);
+      else ctx.bezierCurveTo(...row);
+    }
     ctx.closePath();
     ctx.fill();
   }
 
-  return function drawCat(ctx, {
-    walking = false, stride = 0, happy = 0, look = 0, jump = 0,
-    rest = walking || jump ? 0 : 1
-  } = {}) {
+  return function drawCat(ctx, { walking = false, stride = 0, happy = 0,
+    jump = 0, rest = walking || jump ? 0 : 1 } = {}) {
     const sit = rest * (1 - jump);
-    const pose = (walk, seated) => mix(walk, seated, sit);
-    const ripple = (1 - sit) * Math.sin(stride);
-    const bob = (1 - sit) * Math.cos(2 * stride) * 0.85;
-    const hipX = pose(-20, -15);
-    const hipY = pose(-28, -17) + bob;
-    const shoulderX = pose(15, 16);
-    const shoulderY = pose(-30, -36) - bob;
     ctx.save();
+    ctx.scale(-0.30, 0.30);
+    ctx.translate(-260, -290);
     ctx.fillStyle = '#000';
 
-    // In repose the tail rises behind the haunch, with room inside its S curve.
-    const tipY = pose(-58, -46) + ripple * 3 - happy * 3;
-    ctx.lineCap = 'round';
-    ctx.strokeStyle = '#000';
-    ctx.lineWidth = pose(5, 6.5);
-    ctx.beginPath();
-    ctx.moveTo(hipX - 4, hipY + 8);
-    ctx.bezierCurveTo(pose(-44, -37), pose(-26, -1),
-                      pose(-42, -53), pose(-42, -10), pose(-47, -46), tipY + pose(7, 19));
-    ctx.bezierCurveTo(pose(-49, -39), tipY + pose(-3, 6),
-                      pose(-54, -53), tipY + pose(-6, 5), pose(-56, -44), tipY - 2);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(hipX - 4, hipY + 5);
-    ctx.bezierCurveTo(pose(-39, -32), pose(-31, -4),
-                      pose(-42, -49), pose(-36, -10), pose(-47, -46), tipY + pose(7, 19));
-    ctx.bezierCurveTo(pose(-41, -55), pose(-30, -9),
-                      pose(-40, -34), pose(-26, 3), hipX, hipY + 14);
-    ctx.fill();
+    ctx.save();
+    // The tail moves with the pelvis, pivoting at the same root in both poses.
+    ctx.translate(340 - 53 * sit, 154 + 99 * sit);
+    ctx.rotate(0.04 * Math.sin(stride) * (1 - sit) - 0.11 * sit + 0.045 * happy);
+    ctx.translate(-340, -154);
+    ctx.fill(tail);
+    ctx.restore();
 
-    paw(ctx, hipX + 2, hipY, stride + Math.PI, true, sit, jump, true);
-    paw(ctx, shoulderX + 2, shoulderY, stride + Math.PI * 0.48, false, sit, jump, true);
-    paw(ctx, hipX - 2, hipY, stride, true, sit, jump, false);
-    paw(ctx, shoulderX - 1, shoulderY, stride + Math.PI * 1.48, false, sit, jump, false);
+    function leg(front, phase, far) {
+      const t = (1 - Math.cos(phase)) / 2;
+      const lifted = Math.max(0, -Math.sin(phase)) * (1 - sit);
+      fillContour(ctx, front ? foreReach : hindReach, front ? foreTrail : hindTrail,
+        t, front ? foreSit : hindSit, sit, (x, y) => {
+          const foot = Math.max(0, Math.min(1, (y - 210) / 75));
+          return [x + foot * ((far ? 11 * sit : 0) + (front ? 14 : -16) * jump),
+                  y - foot * (15 * lifted + 36 * jump)];
+        });
+    }
+    leg(true, stride + Math.PI, true);
+    leg(false, stride + Math.PI - 0.16, true);
+    fillContour(ctx, longBack, tuckedBack, sit);
+    leg(true, stride, false);
+    leg(false, stride - 0.16, false);
 
-    const neckX = pose(22, 19);
-    const neckY = pose(-39, -47) - bob;
-    ctx.beginPath();
-    ctx.moveTo(neckX + 7, neckY - 2);
-    // Under the chest, the belly and haunch form one soft, unbroken curve.
-    ctx.bezierCurveTo(pose(31, 26), pose(-27, -34), pose(24, 21), pose(-18, -22),
-                      pose(12, 14), pose(-18, -19));
-    ctx.bezierCurveTo(pose(4, 7), pose(-15, -18), pose(-7, 9), pose(-15, 0),
-                      pose(-17, -12), pose(-18, -1));
-    ctx.bezierCurveTo(pose(-28, -29), pose(-18, 0), pose(-35, -33), pose(-24, -12),
-                      pose(-33, -26), pose(-34, -25));
-    ctx.bezierCurveTo(pose(-32, -22), pose(-45, -34) + bob,
-                      pose(-21, -12), pose(-49, -38) + bob, pose(-12, -2), pose(-49, -42));
-    ctx.bezierCurveTo(pose(-1, 5), pose(-50, -45), neckX - 8, neckY - 8,
-                      neckX + 2, neckY - 10);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.translate(neckX, neckY);
-    ctx.scale(pose(1, 0.81), pose(1, 0.74));
-    ctx.rotate(pose(0.075, 0.045) - happy * 0.23 - look * 0.045 - jump * 0.08);
-    ctx.fill(head);
+    ctx.save();
+    ctx.translate(166 + 31 * sit, 175 - 48 * sit);
+    ctx.rotate(0.055 * sit + happy * 0.19 + 0.018 * Math.sin(stride * 2) * (1 - sit));
+    ctx.translate(-166, -175);
+    ctx.fill(face);
+    ctx.restore();
     ctx.restore();
   };
 })();
