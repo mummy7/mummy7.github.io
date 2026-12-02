@@ -6,6 +6,7 @@
   <meta name="description" content="Yi Nai 的个人学术主页，收录公开代码与学习资料。">
   <title>Yi Nai · 学术主页</title>
   <link rel="stylesheet" href="./style.css">
+  <script src="./cat-art.js" defer></script>
   <script src="./page.js" defer></script>
 </head>
 <body id="top">
@@ -29,7 +30,14 @@
         <!-- 可在此处补充所属机构与研究方向。 -->
         <p class="intro">这里收录了我的公开代码与学习资料，包括数字逻辑电路学习系统和 GitHub 入门练习。</p>
       </div>
-      <canvas class="surface" width="480" height="320" aria-hidden="true"></canvas>
+      <div class="cat-corner" hidden>
+        <button type="button" class="cat-yard" aria-label="和小黑猫玩，按回车摸摸它" aria-describedby="cat-keys">
+          <canvas width="440" height="180" aria-hidden="true"></canvas>
+        </button>
+        <p class="cat-hint">点点空白处叫它过来，点点小猫摸摸头。</p>
+        <span class="visually-hidden" id="cat-keys">也可以按左右方向键让小猫走动，按空格或回车摸摸它。</span>
+        <span class="visually-hidden" role="status" id="cat-status"></span>
+      </div>
     </section>
 
     <!-- 有论文后，可在此处添加“论文与出版物”。 -->
