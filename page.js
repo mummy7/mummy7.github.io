@@ -30,7 +30,6 @@ function initCat() {
   let stride = 0;
   let pointerX = null;
   let affectionEnds = 0;
-  let blinkEnds = 0;
   let lastTime = 0;
   let frame = 0;
   let destinationVisible = false;
@@ -60,7 +59,6 @@ function initCat() {
     }
     const walking = x !== target;
     const happy = now < affectionEnds;
-    const blink = now < blinkEnds;
     context.clearRect(0, 0, width, height);
     context.strokeStyle = '#cecece';
     context.lineWidth = 1;
@@ -82,13 +80,13 @@ function initCat() {
     context.translate(x, floor);
     context.scale(facing, 1);
     const look = pointerX === null ? 0 : Math.max(-1, Math.min(1, (pointerX - x) / 50)) * facing;
-    drawCat(context, { walking, stride, happy: happy ? 1 : 0, blink, look });
+    drawCat(context, { walking, stride, happy: happy ? 1 : 0, look });
     context.restore();
     if (happy) {
       const lift = motion.matches ? 4 : 13 * (1 - (affectionEnds - now) / 1150);
       heart(x + facing * 34, floor - 96 - lift);
     }
-    if (walking || happy || blink) requestDraw();
+    if (walking || happy) requestDraw();
   }
 
   function requestDraw() {
@@ -114,7 +112,7 @@ function initCat() {
   function pet() {
     target = x;
     affectionEnds = performance.now() + 1150;
-    status.textContent = '小黑猫眯起眼睛，蹭了蹭你的手。';
+    status.textContent = '小黑猫仰起头，蹭了蹭你的手。';
     requestDraw();
   }
 
@@ -154,10 +152,6 @@ function initCat() {
   });
   yard.addEventListener('pointerleave', () => {
     pointerX = null;
-    requestDraw();
-  });
-  yard.addEventListener('pointerenter', () => {
-    blinkEnds = performance.now() + 140;
     requestDraw();
   });
   motion.addEventListener('change', requestDraw);

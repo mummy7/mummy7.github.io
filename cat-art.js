@@ -1,97 +1,86 @@
-// Ink shapes share a ground-level origin. The caller handles the cat's
-// position and facing direction; the drawing stays in its own coordinate space.
+// Coordinates are relative to the ground between the paws, facing right.
 window.drawCat = (() => {
-  const ink = '#191919';
-  const fur = '#303030';
-  const paper = '#fafafa';
-  const shapes = Object.fromEntries(Object.entries({
-    seated: 'M 8,-55 C 1,-54 -6,-48 -10,-38 C -15,-29 -27,-25 -28,-13 C -30,-3 -20,0 -11,-1 L 15,-1 Q 23,-1 20,-5 Q 18,-8 14,-7 C 14,-20 23,-37 19,-50 Z',
-    seatedLeg: 'M 3,-38 C 6,-29 5,-17 6,-8 Q 3,-3 6,-1 Q 9,1 17,-1 L 17,-2',
-    haunch: 'M -22,-15 C -20,-22 -10,-23 -7,-17 C -4,-11 -8,-7 -14,-5',
-    back: 'M -32,-26 C -34,-38 -24,-46 -9,-45 C 4,-44 8,-47 17,-50 L 30,-42 Q 26,-22 16,-19 Q 5,-18 -8,-22 C -17,-24 -26,-15 -32,-26 Z',
-    foot: 'M -3,-2 Q -5,5 -4,13 L -6,22 Q -7,25 -4,25 L 2,25 Q 5,25 4,23 L 0,21 L 4,10 L 5,0 Z',
-    head: 'M -17,-7 Q -19,-16 -17,-30 Q -16,-33 -14,-30 L -4,-20 Q 4,-22 11,-20 L 19,-31 Q 21,-33 21,-28 L 21,-12 C 23,-8 24,-4 22,1 L 25,1 L 21,5 L 23,6 Q 16,16 5,17 Q -7,17 -15,9 L -19,7 L -16,5 L -21,3 Q -19,-1 -17,-7 Z',
-    nearEar: 'M -15,-25 L -8,-18 L -15,-15 Z',
-    farEar: 'M 18,-24 L 18,-16 L 14,-18 Z',
-    nearEye: 'M -9,-5 C -6,-10 0,-11 3,-5 Q 0,2 -6,-1 Q -8,-2 -9,-5 Z',
-    farEye: 'M 9,-6 Q 14,-12 18,-8 Q 18,-2 13,-2 Q 10,-2 9,-6 Z',
-    nose: 'M 4,1 Q 7,0 10,0 Q 10,2 7,4 Z',
-    grin: 'M -9,-3 Q -4,-10 2,-5 M 10,-5 Q 14,-11 18,-7',
-    whiskers: 'M -10,4 Q -18,0 -26,1 M -10,7 Q -21,6 -27,10 M 17,2 Q 23,-3 30,-3 M 17,5 Q 24,3 30,4',
-    bib: 'M 2,-41 Q 6,-37 12,-37 L 9,-34 L 11,-34 L 6,-29 L 6,-33 L 3,-32 Z'
-  }).map(([key, path]) => [key, new Path2D(path)]));
+  const seated = new Path2D(`
+    M 3 -58
+    C 3 -48 -3 -44 -10 -37
+    C -19 -29 -28 -21 -27 -12
+    C -27 -4 -21 0 -14 0
+    L 0 0 Q 5 0 3 -3 Q 2 -5 -2 -5
+    C 4 -10 5 -17 6 -24
+    C 8 -16 9 -9 9 -4 Q 8 0 13 0
+    L 23 0 Q 26 -1 24 -3 Q 22 -6 18 -6
+    C 16 -16 15 -24 17 -31
+    C 19 -40 22 -47 19 -55
+    L 16 -61 Z`);
+  const torso = new Path2D(`
+    M -32 -31
+    C -30 -45 -19 -48 -5 -46
+    C 6 -44 13 -46 22 -52
+    L 32 -43
+    C 27 -38 27 -30 19 -25
+    C 11 -19 -1 -23 -10 -25
+    C -18 -26 -23 -18 -29 -20
+    Q -35 -23 -32 -31 Z`);
+  const head = new Path2D(`
+    M -11 4
+    C -16 0 -15 -7 -13 -12
+    Q -13 -18 -15 -26 Q -15 -28 -13 -27
+    L -3 -18 Q 1 -20 5 -19
+    L 12 -26 Q 14 -27 13 -24 L 12 -15
+    Q 17 -12 17 -8 Q 18 -5 23 -3
+    Q 24 -2 21 0 Q 21 3 17 4
+    Q 15 8 9 8 C 5 8 5 14 3 15
+    L -9 12 Z`);
+  const restingTail = new Path2D(`
+    M -17 -16 C -25 -8 -33 -4 -43 -6
+    C -50 -7 -52 -11 -51 -15
+    Q -50 -19 -52 -19
+    C -57 -19 -58 -10 -53 -5
+    C -47 2 -32 2 -21 -1 Q -14 -4 -11 -10 Z`);
+  const foreleg = new Path2D(`
+    M -4 -2 Q -2 8 -2 16 L -2 22
+    Q -3 25 1 25 L 6 25 Q 8 24 6 22 L 3 20
+    L 4 11 Q 4 5 5 -2 Z`);
+  const hindleg = new Path2D(`
+    M -6 -4 C -6 2 -4 7 -1 10
+    L -6 18 L -7 22 Q -8 25 -4 25
+    L 1 25 Q 3 24 1 22 L -2 21
+    L 5 12 Q 6 9 4 5 L 4 -3 Z`);
 
-  return function drawCat(ctx, { walking, stride, happy, blink, look }) {
+  return function drawCat(ctx, { walking, stride, happy, look }) {
     ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    function fill(shape, color = ink) {
-      ctx.fillStyle = color;
-      ctx.fill(shapes[shape]);
-    }
-    function stroke(shape, color, width) {
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
-      ctx.stroke(shapes[shape]);
-    }
-
-    // The curled tail tapers into one brush-like tip.
-    const flick = Math.sin(stride) * (walking ? 2.5 : 1.2) + happy * 3;
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 6;
-    ctx.beginPath();
+    ctx.fillStyle = '#000';
     if (walking) {
-      ctx.moveTo(-28, -29);
-      ctx.bezierCurveTo(-48, -37, -38, -63, -50, -60 + flick);
-      ctx.quadraticCurveTo(-56, -58 + flick, -53, -54 + flick);
-    } else {
-      ctx.moveTo(-21, -8);
-      ctx.bezierCurveTo(-37, -3, -47, -10, -43, -23);
-      ctx.bezierCurveTo(-39, -34, -48 + flick, -35, -49 + flick, -28);
-    }
-    ctx.stroke();
+      const sway = 3 * Math.sin(stride);
+      ctx.beginPath();
+      ctx.moveTo(-28, -31);
+      ctx.bezierCurveTo(-43, -33, -44, -47, -45, -54 + sway);
+      ctx.bezierCurveTo(-46, -65 + sway, -52, -68 + sway, -54, -62 + sway);
+      ctx.bezierCurveTo(-55, -60 + sway, -58, -61 + sway, -57, -65 + sway);
+      ctx.bezierCurveTo(-53, -77 + sway, -42, -70 + sway, -40, -57 + sway);
+      ctx.bezierCurveTo(-38, -45, -35, -42, -26, -40);
+      ctx.fill();
 
-    function leg(x, phase, color) {
-      const sway = Math.sin(phase);
-      ctx.save();
-      ctx.translate(x, -24 - Math.max(0, -Math.cos(phase)) * 2);
-      ctx.rotate(sway * 0.39);
-      fill('foot', color);
-      ctx.restore();
-    }
-
-    if (walking) {
-      leg(-19, stride + Math.PI, fur);
-      leg(17, stride, fur);
-      fill('back');
-      leg(-24, stride, ink);
-      leg(12, stride + Math.PI, ink);
-    } else {
-      fill('seated');
-      fill('bib', '#c6c6c6');
-      stroke('seatedLeg', '#545454', 0.95);
-      stroke('haunch', '#484848', 1.05);
-    }
-
-    ctx.translate(walking ? 22 : 7, walking ? -48 + Math.cos(2 * stride) : -58);
-    ctx.rotate(happy * -0.16 + (walking ? 0.025 * Math.sin(stride) : 0));
-    fill('head');
-    fill('nearEar', '#636363');
-    fill('farEar', '#606060');
-    if (happy > 0.18 || blink) {
-      stroke('grin', paper, 1.65);
-    } else {
-      fill('nearEye', paper);
-      fill('farEye', paper);
-      ctx.fillStyle = ink;
-      for (const [x, y] of [[-2.1, -5.1], [14.6, -6.1]]) {
-        ctx.beginPath();
-        ctx.ellipse(x + look * 1.1, y, 1.5, 3.4, 0.08, 0, Math.PI * 2);
-        ctx.fill();
+      function step(shape, hip, phase) {
+        ctx.save();
+        ctx.translate(hip, -25 - 2 * Math.max(0, Math.cos(phase)));
+        ctx.rotate(0.43 * Math.sin(phase));
+        ctx.fill(shape);
+        ctx.restore();
       }
+      step(hindleg, -23, stride);
+      step(hindleg, -21, stride + Math.PI);
+      step(foreleg, 15, stride + Math.PI);
+      step(foreleg, 19, stride);
+      ctx.fill(torso);
+      ctx.translate(27, -49 + Math.cos(2 * stride));
+    } else {
+      ctx.fill(restingTail);
+      ctx.fill(seated);
+      ctx.translate(12, -58);
     }
-    fill('nose', '#a6a6a6');
-    stroke('whiskers', '#676767', 0.85);
+    ctx.rotate(-0.12 - happy * 0.22 - look * 0.06);
+    ctx.fill(head);
     ctx.restore();
   };
 })();
