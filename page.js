@@ -21,10 +21,11 @@ function initCat() {
 
   const status = corner.querySelector('[role="status"]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const width = 440;
-  const height = 180;
-  const floor = 158;
-  let x = 275;
+  const width = 240;
+  const height = 74;
+  const floor = 68;
+  const catScale = 0.68;
+  let x = 176;
   let target = x;
   let facing = -1;
   let stride = 0;
@@ -37,6 +38,7 @@ function initCat() {
   function heart(px, py) {
     context.save();
     context.translate(px, py);
+    context.scale(0.58, 0.58);
     context.beginPath();
     context.moveTo(0, 3);
     context.bezierCurveTo(-13, -5, -6, -12, 0, -6);
@@ -52,10 +54,10 @@ function initCat() {
     lastTime = now;
     const distance = target - x;
     if (distance) {
-      const step = motion.matches ? Math.abs(distance) : Math.min(Math.abs(distance), dt * 95);
+      const step = motion.matches ? Math.abs(distance) : Math.min(Math.abs(distance), dt * 65);
       x += Math.sign(distance) * step;
       if (Math.abs(target - x) < 0.1) x = target;
-      stride += step / 6.5;
+      stride += step / (6.5 * catScale);
     }
     const walking = x !== target;
     const happy = now < affectionEnds;
@@ -74,17 +76,17 @@ function initCat() {
     }
     context.fillStyle = '#eeeeee';
     context.beginPath();
-    context.ellipse(x, floor, walking ? 40 : 33, 3, 0, 0, Math.PI * 2);
+    context.ellipse(x, floor, walking ? 25 : 19, 1.4, 0, 0, Math.PI * 2);
     context.fill();
     context.save();
     context.translate(x, floor);
-    context.scale(facing, 1);
+    context.scale(facing * catScale, catScale);
     const look = pointerX === null ? 0 : Math.max(-1, Math.min(1, (pointerX - x) / 50)) * facing;
     drawCat(context, { walking, stride, happy: happy ? 1 : 0, look });
     context.restore();
     if (happy) {
-      const lift = motion.matches ? 4 : 13 * (1 - (affectionEnds - now) / 1150);
-      heart(x + facing * 34, floor - 96 - lift);
+      const lift = motion.matches ? 2 : 5 * (1 - (affectionEnds - now) / 1150);
+      heart(x + facing * 21, floor - 49 - lift);
     }
     if (walking || happy) requestDraw();
   }
@@ -102,7 +104,7 @@ function initCat() {
   }
 
   function walkTo(position) {
-    target = Math.max(64, Math.min(width - 64, position));
+    target = Math.max(43, Math.min(width - 43, position));
     if (target !== x) facing = Math.sign(target - x);
     affectionEnds = 0;
     destinationVisible = true;
@@ -119,7 +121,7 @@ function initCat() {
   // One short stroll introduces the interaction, then the cat waits for input.
   const greeting = setTimeout(() => {
     if (!motion.matches && !document.hidden && yard.getBoundingClientRect().bottom > 0) {
-      walkTo(x - 62);
+      walkTo(x - 39);
       destinationVisible = false;
     }
   }, 2200);
@@ -130,7 +132,10 @@ function initCat() {
     const rect = canvas.getBoundingClientRect();
     const px = (event.clientX - rect.left) * width / rect.width;
     const py = (event.clientY - rect.top) * height / rect.height;
-    if (Math.abs(px - x) <= 57 && py >= floor - 95 && py <= floor + 6) return pet();
+    // Allow room around the small silhouette for a fingertip on narrow screens.
+    const touchPadding = 9 * width / rect.width;
+    const reach = 60 * catScale + touchPadding;
+    if (Math.abs(px - x) <= reach && py >= floor - 66 * catScale - touchPadding) return pet();
     status.textContent = '';
     walkTo(px);
   });
