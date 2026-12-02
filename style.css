@@ -76,41 +76,27 @@ h1 {
 
 .intro { max-width: 27rem; line-height: 1.95; color: #414141; }
 .cat-corner {
-  width: 100%;
-  max-width: 15rem;
-  justify-self: end;
   align-self: end;
+  justify-self: end;
+  width: min(100%, 13rem);
+  height: 3rem;
+  border-bottom: 1px solid #dedede;
 }
-.cat-yard {
-  display: block;
-  width: 100%;
+.cat-sprite {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  width: 68px;
+  height: 58px;
   padding: 0;
   border: 0;
   background: transparent;
-  cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  user-select: none;
+  pointer-events: none;
 }
-.cat-yard:focus-visible { outline: 1px dashed #555; outline-offset: 3px; }
-.cat-yard canvas { display: block; width: 100%; height: auto; aspect-ratio: 120 / 37; }
-.cat-styles {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.2rem;
-  padding: 0 0.5rem;
-}
-.cat-styles label {
-  position: relative;
-  display: grid;
-  cursor: pointer;
-  place-items: center;
-  min-width: 2.9rem;
-  min-height: 2rem;
-  color: #646464;
-  font-size: 0.875rem;
-}
-.cat-styles input, .visually-hidden {
+.cat-sprite canvas { width: 100%; height: 100%; display: block; }
+.cat-sprite:focus-visible { outline: 1px dashed #666; outline-offset: -4px; }
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -119,9 +105,6 @@ h1 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.cat-styles span { border-bottom: 1px solid transparent; }
-.cat-styles input:checked + span { color: #151515; border-bottom-color: currentColor; }
-.cat-styles input:focus-visible + span { outline: 2px solid; outline-offset: 3px; }
 .section-heading {
   align-items: baseline;
   border-bottom: 1px solid #333;
@@ -163,7 +146,7 @@ footer span { font: italic 1.05rem var(--serif); }
 
 @media (max-width: 40rem) {
   .profile { grid-template-columns: 1fr; gap: 1.25rem; padding-block: 2.75rem 2rem; }
-  .cat-corner { width: min(100%, 12rem); }
+  .cat-corner { width: min(100%, 10rem); }
   summary { padding-block: 1.15rem; }
 }
 

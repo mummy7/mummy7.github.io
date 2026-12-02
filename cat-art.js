@@ -1,149 +1,111 @@
-// Coordinates are relative to the ground between the paws, facing right.
+// The origin is between the paws at ground level; poses face right.
 window.drawCat = (() => {
-  const seated = new Path2D(`
-    M -4 -41
-    C -12 -42 -20 -38 -26 -31
-    C -32 -23 -36 -11 -29 -5
-    C -25 -1 -18 0 -9 0
-    L 14 0 Q 19 0 19 -3 Q 19 -5 14 -5
-    C 17 -8 20 -10 22 -14
-    Q 25 -21 22 -28 L 16 -40
-    C 10 -40 4 -40 -4 -41 Z`);
-  const torso = new Path2D(`
-    M -32 -31
-    C -30 -45 -19 -48 -5 -46
-    C 6 -44 13 -46 22 -52
-    L 32 -43
-    C 27 -38 27 -30 19 -25
-    C 11 -19 -1 -23 -10 -25
-    C -18 -26 -23 -18 -29 -20
-    Q -35 -23 -32 -31 Z`);
+  const turn = Math.PI * 2;
+  const mix = (a, b, t) => a + (b - a) * t;
   const head = new Path2D(`
-    M -12 5
-    Q -17 0 -16 -9
-    Q -17 -16 -16 -24 Q -16 -26 -14 -25
-    L -5 -17 Q 0 -19 6 -18
-    L 14 -24 Q 16 -25 15 -22 L 14 -13
-    Q 18 -10 18 -6 Q 19 -3 22 -2
-    Q 23 0 20 2 Q 18 7 12 8
-    Q 7 9 5 14 L -8 12 Z`);
-  const restingTail = new Path2D(`
-    M -19 -16 C -32 -5 -41 -5 -48 -10
-    C -53 -14 -54 -21 -51 -26
-    Q -48 -31 -51 -32
-    C -58 -32 -61 -20 -58 -12
-    C -54 0 -39 2 -25 -2 Q -16 -4 -12 -9 Z`);
-  const foreleg = new Path2D(`
-    M -4 -2 Q -2 8 -2 16 L -2 22
-    Q -3 25 1 25 L 6 25 Q 8 24 6 22 L 3 20
-    L 4 11 Q 4 5 5 -2 Z`);
-  const hindleg = new Path2D(`
-    M -6 -4 C -6 2 -4 7 -1 10
-    L -6 18 L -7 22 Q -8 25 -4 25
-    L 1 25 Q 3 24 1 22 L -2 21
-    L 5 12 Q 6 9 4 5 L 4 -3 Z`);
+    M -8 9
+    C -15 6 -18 -1 -16 -9
+    Q -17 -16 -16 -22 Q -16 -24 -14 -23
+    L -6 -17 Q -1 -19 4 -18
+    Q 9 -22 13 -25 Q 15 -26 15 -23
+    L 14 -14 Q 19 -10 19 -6
+    Q 20 -3 24 -2 Q 26 -1 23 1
+    Q 23 3 20 4 Q 19 7 13 8
+    Q 8 9 8 14 L -6 15 Z`);
 
-  return function drawCat(ctx, { walking, stride, happy, look }) {
+  function paw(ctx, hipX, hipY, phase, hind, rest, jump, far) {
+    // The planted paw travels backward at constant speed relative to the body.
+    // During swing it returns heel-first, then lowers the toes for contact.
+    const cycle = ((phase / turn) % 1 + 1) % 1;
+    const planted = cycle < 0.6;
+    const swing = (cycle - 0.6) / 0.4;
+    const travel = planted ? 13 - 26 * cycle / 0.6 : -13 * Math.cos(Math.PI * swing);
+    const lift = planted ? 0 : 7 * Math.sin(Math.PI * swing) ** 1.3;
+    const seatedX = hind ? -9 : 12;
+    const tipX = mix(mix(hipX + travel, seatedX + (far ? 3 : 0), rest),
+                     hipX + (hind ? 10 : 8), jump);
+    const tipY = mix(-lift * (1 - rest), -12, jump);
+    const bend = hind ? -5 : -2;
+    const hockX = mix(hipX, tipX, 0.7) + bend;
+    const hockY = mix(hipY, tipY, 0.66);
+    const kneeX = hind ? hipX + 9 : hipX - 2;
+    const kneeY = mix(hipY, hockY, 0.6);
+    const thigh = hind ? 8 : 5;
+
+    ctx.beginPath();
+    ctx.moveTo(hipX - thigh, hipY - 2);
+    ctx.quadraticCurveTo(hipX - thigh, kneeY, hockX - 3, hockY);
+    ctx.quadraticCurveTo(hockX - 2, hockY + 5, tipX - 3, tipY - 3);
+    ctx.quadraticCurveTo(tipX - 4, tipY, tipX, tipY);
+    ctx.lineTo(tipX + 4, tipY);
+    ctx.quadraticCurveTo(tipX + 7, tipY, tipX + 5, tipY - 2.5);
+    ctx.quadraticCurveTo(tipX + 4, tipY - 4, tipX + 1, tipY - 4);
+    ctx.lineTo(hockX + 2, hockY);
+    ctx.quadraticCurveTo(kneeX + 5, kneeY, hipX + thigh, hipY);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  return function drawCat(ctx, {
+    walking = false, stride = 0, happy = 0, look = 0, jump = 0,
+    rest = walking || jump ? 0 : 1
+  } = {}) {
+    const sit = rest * (1 - jump);
+    const pose = (walk, seated) => mix(walk, seated, sit);
+    const ripple = (1 - sit) * Math.sin(stride);
+    const bob = (1 - sit) * Math.cos(2 * stride) * 0.85;
+    const hipX = pose(-20, -15);
+    const hipY = pose(-28, -17) + bob;
+    const shoulderX = pose(15, 11);
+    const shoulderY = pose(-30, -32) - bob;
     ctx.save();
     ctx.fillStyle = '#000';
-    if (walking) {
-      const sway = 3 * Math.sin(stride);
-      ctx.beginPath();
-      ctx.moveTo(-28, -31);
-      ctx.bezierCurveTo(-43, -33, -44, -47, -45, -54 + sway);
-      ctx.bezierCurveTo(-46, -65 + sway, -52, -68 + sway, -54, -62 + sway);
-      ctx.bezierCurveTo(-55, -60 + sway, -58, -61 + sway, -57, -65 + sway);
-      ctx.bezierCurveTo(-53, -77 + sway, -42, -70 + sway, -40, -57 + sway);
-      ctx.bezierCurveTo(-38, -45, -35, -42, -26, -40);
-      ctx.fill();
 
-      function step(shape, hip, phase) {
-        ctx.save();
-        ctx.translate(hip, -25 - 2 * Math.max(0, Math.cos(phase)));
-        ctx.rotate(0.43 * Math.sin(phase));
-        ctx.fill(shape);
-        ctx.restore();
-      }
-      step(hindleg, -23, stride);
-      step(hindleg, -21, stride + Math.PI);
-      step(foreleg, 15, stride + Math.PI);
-      step(foreleg, 19, stride);
-      ctx.fill(torso);
-      ctx.translate(27, -49 + Math.cos(2 * stride));
-    } else {
-      ctx.fill(restingTail);
-      ctx.fill(seated);
-      ctx.translate(12, -39);
-    }
-    ctx.rotate(-0.12 - happy * 0.22 - look * 0.06);
-    ctx.fill(head);
-    ctx.restore();
-  };
-})();
-
-// A front-facing kitten. The short body leaves most of the silhouette to the face.
-window.drawChibiCat = (() => {
-  const face = new Path2D(`
-    M -28 -4 C -29 -10 -27 -15 -26 -18
-    C -28 -27 -27 -33 -24 -33 Q -20 -34 -12 -25
-    Q 0 -29 12 -25 Q 19 -32 23 -32
-    C 27 -32 27 -25 26 -17 Q 29 -11 29 -4
-    C 32 7 23 15 10 17 Q 0 19 -12 17
-    C -23 15 -31 10 -28 -4 Z`);
-  const tummy = new Path2D('M -18 -25 Q 0 -32 17 -24 Q 23 -19 23 -10 Q 23 -2 15 -2 L -16 -2 Q -27 -4 -24 -13 Q -23 -20 -18 -25 Z');
-  const smile = new Path2D('M -5 5 Q -3 9 0 5 Q 3 9 5 5');
-  const pleasedEyes = new Path2D('M -17 -3 Q -13 -10 -8 -4 M 8 -4 Q 13 -10 17 -3');
-  const blush = new Path2D('M -22 1 l -1 3 M -18 2 l -1 3 M 19 2 l -1 3 M 23 1 l -1 3');
-  const ink = '#151515';
-
-  return function drawChibiCat(ctx, { walking, stride, happy, look }) {
-    ctx.save();
+    // Taper the sweep into a small hooked tip, visible even at thumbnail size.
+    const tipY = pose(-58, -21) + ripple * 3 - happy * 3;
     ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    const step = walking ? Math.sin(stride) : 0;
-    const lift = walking ? Math.abs(step) * 2 : 0;
-    function oval(x, y, rx, ry, color) {
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI);
-      ctx.fill();
-    }
-
-    ctx.strokeStyle = ink;
-    ctx.lineWidth = 6.5;
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(-16, -8);
-    ctx.bezierCurveTo(-28, -6, -37, -15, -34, -23 + step * 3);
-    ctx.quadraticCurveTo(-32, -29 + step * 3, -29, -24 + step * 3);
+    ctx.moveTo(hipX - 4, hipY + 8);
+    ctx.bezierCurveTo(pose(-44, -39), pose(-26, 4),
+                      pose(-42, -54), pose(-42, -4), pose(-47, -51), tipY + 7);
+    ctx.bezierCurveTo(pose(-49, -50), tipY - 3,
+                      pose(-54, -44), tipY - 6, pose(-56, -43), tipY - 2);
     ctx.stroke();
-    oval(-10 - step * 3, -3 - Math.max(0, step) * 3, 7, 3.5, ink);
-    oval(10 + step * 3, -3 + Math.min(0, step) * 3, 7, 3.5, ink);
-    ctx.translate(0, -lift);
-    ctx.fillStyle = ink;
-    ctx.fill(tummy);
+    ctx.beginPath();
+    ctx.moveTo(hipX - 4, hipY + 5);
+    ctx.bezierCurveTo(pose(-39, -29), pose(-31, -2),
+                      pose(-42, -49), pose(-36, -2), pose(-47, -51), tipY + 7);
+    ctx.bezierCurveTo(pose(-41, -51), pose(-30, -1),
+                      pose(-40, -30), pose(-26, 5), hipX, hipY + 14);
+    ctx.fill();
 
-    ctx.translate(1 + (walking ? 3 : 0), -31);
-    ctx.rotate(happy ? -0.13 : look * 0.045 + step * 0.035);
-    ctx.fill(face);
-    if (happy) {
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2.5;
-      ctx.stroke(pleasedEyes);
-    } else {
-      for (const eye of [-12, 12]) {
-        oval(eye, -4, 6.6, 7.6, '#fff');
-        const pupil = eye * 0.91 + look * 1.3;
-        oval(pupil, -3.8, 4.7, 6.2, ink);
-        oval(pupil - 1.5, -6.8, 1.8, 1.8, '#fff');
-      }
-    }
-    oval(0, 1.8, 2, 1.45, '#ddd');
-    ctx.strokeStyle = '#ddd';
-    ctx.lineWidth = 1.25;
-    ctx.stroke(smile);
-    ctx.strokeStyle = '#999';
-    ctx.lineWidth = 1.5;
-    ctx.stroke(blush);
+    paw(ctx, hipX + 2, hipY, stride + Math.PI, true, sit, jump, true);
+    paw(ctx, shoulderX + 2, shoulderY, stride + Math.PI * 0.48, false, sit, jump, true);
+    paw(ctx, hipX - 2, hipY, stride, true, sit, jump, false);
+    paw(ctx, shoulderX - 1, shoulderY, stride + Math.PI * 1.48, false, sit, jump, false);
+
+    const neckX = pose(23, 11);
+    const neckY = pose(-39, -40) - bob;
+    ctx.beginPath();
+    ctx.moveTo(neckX + 7, neckY + 1);
+    ctx.bezierCurveTo(shoulderX + 13, shoulderY + 1, shoulderX + 7,
+                      pose(-20, -15), shoulderX + 1, pose(-20, -13));
+    ctx.bezierCurveTo(pose(3, 5), pose(-16, -6), pose(-4, 1),
+                      pose(-24, -1), pose(-13, -9), pose(-23, -1));
+    ctx.bezierCurveTo(pose(-22, -31), pose(-20, 1), pose(-35, -35),
+                      hipY + 9, hipX - 10, hipY - 2);
+    ctx.bezierCurveTo(hipX - 7, pose(-47, -35) + bob,
+                      pose(-14, -13), pose(-45, -36) + bob, pose(-3, -5), pose(-43, -39));
+    ctx.bezierCurveTo(pose(6, 0), pose(-42, -42), neckX - 9,
+                      neckY - 7, neckX, neckY - 8);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.translate(neckX, neckY);
+    ctx.rotate(pose(0.075, -0.09) - happy * 0.23 - look * 0.045 - jump * 0.08);
+    ctx.fill(head);
     ctx.restore();
   };
 })();

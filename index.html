@@ -7,6 +7,7 @@
   <title>Yi Nai（佴毅） · 学术主页</title>
   <link rel="stylesheet" href="./style.css">
   <script src="./cat-art.js" defer></script>
+  <script src="./line-space.js" defer></script>
   <script src="./page.js" defer></script>
 </head>
 <body id="top">
@@ -30,17 +31,7 @@
         <!-- 可在此处补充所属机构与研究方向。 -->
         <p class="intro">这里收录了我的公开代码与学习资料，包括数字逻辑电路学习系统和 GitHub 入门练习。</p>
       </div>
-      <div class="cat-corner" hidden>
-        <button type="button" class="cat-yard" aria-label="和小黑猫玩，按回车摸摸它" aria-describedby="cat-keys" title="点空白处叫它过来，点小猫摸摸头">
-          <canvas width="240" height="74" aria-hidden="true"></canvas>
-        </button>
-        <div class="cat-styles" role="radiogroup" aria-label="小猫样式">
-          <label><input type="radio" name="cat-style" value="chibi" checked> <span>Q 版</span></label>
-          <label><input type="radio" name="cat-style" value="silhouette"> <span>剪影</span></label>
-        </div>
-        <span class="visually-hidden" id="cat-keys">点空白处叫它过来，点小猫摸摸头。也可以按左右方向键让小猫走动，按空格或回车摸摸它。</span>
-        <span class="visually-hidden" role="status" id="cat-status"></span>
-      </div>
+      <div class="cat-corner" aria-hidden="true"></div>
     </section>
 
     <!-- 有论文后，可在此处添加“论文与出版物”。 -->
@@ -79,5 +70,10 @@
     </section>
   </main>
   <footer><span>Yi Nai（佴毅）</span><a href="#top">回到顶部</a></footer>
+  <button type="button" class="cat-sprite" hidden aria-label="摸摸小黑猫" aria-describedby="cat-keys">
+    <canvas width="68" height="58" aria-hidden="true"></canvas>
+  </button>
+  <span class="visually-hidden" id="cat-keys">鼠标移到行间空白处，或轻点留白，小猫就会过去。也可用方向键带它走动，按回车或空格摸摸它。</span>
+  <span class="visually-hidden" role="status" id="cat-status"></span>
 </body>
 </html>
