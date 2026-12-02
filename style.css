@@ -94,7 +94,23 @@ h1 {
 }
 .cat-yard:focus-visible { outline: 1px dashed #555; outline-offset: 3px; }
 .cat-yard canvas { display: block; width: 100%; height: auto; aspect-ratio: 120 / 37; }
-.visually-hidden {
+.cat-styles {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.2rem;
+  padding: 0 0.5rem;
+}
+.cat-styles label {
+  position: relative;
+  display: grid;
+  cursor: pointer;
+  place-items: center;
+  min-width: 2.9rem;
+  min-height: 2rem;
+  color: #646464;
+  font-size: 0.875rem;
+}
+.cat-styles input, .visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -103,6 +119,9 @@ h1 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.cat-styles span { border-bottom: 1px solid transparent; }
+.cat-styles input:checked + span { color: #151515; border-bottom-color: currentColor; }
+.cat-styles input:focus-visible + span { outline: 2px solid; outline-offset: 3px; }
 .section-heading {
   align-items: baseline;
   border-bottom: 1px solid #333;

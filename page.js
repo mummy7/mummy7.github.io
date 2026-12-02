@@ -13,10 +13,10 @@ updateProgress();
 
 function initCat() {
   const corner = document.querySelector('.cat-corner');
-  const yard = corner.querySelector('button');
+  const yard = corner.querySelector('.cat-yard');
   const canvas = yard.querySelector('canvas');
   const context = canvas.getContext('2d');
-  if (!context || typeof drawCat !== 'function') return;
+  if (!context || typeof drawCat !== 'function' || typeof drawChibiCat !== 'function') return;
   corner.hidden = false;
 
   const status = corner.querySelector('[role="status"]');
@@ -34,6 +34,21 @@ function initCat() {
   let lastTime = 0;
   let frame = 0;
   let destinationVisible = false;
+
+  const stylePicker = corner.querySelector('.cat-styles');
+  const preferenceKey = 'yi-nai.cat-style';
+  let catStyle = 'chibi';
+  try {
+    if (localStorage.getItem(preferenceKey) === 'silhouette') catStyle = 'silhouette';
+  } catch { /* Storage is optional for switching styles. */ }
+  stylePicker.querySelector('input[value="' + catStyle + '"]').checked = true;
+  stylePicker.addEventListener('change', event => {
+    catStyle = event.target.value;
+    try {
+      localStorage.setItem(preferenceKey, catStyle);
+    } catch { /* Keep the selection for this visit when storage is unavailable. */ }
+    requestDraw();
+  });
 
   function heart(px, py) {
     context.save();
@@ -82,7 +97,8 @@ function initCat() {
     context.translate(x, floor);
     context.scale(facing * catScale, catScale);
     const look = pointerX === null ? 0 : Math.max(-1, Math.min(1, (pointerX - x) / 50)) * facing;
-    drawCat(context, { walking, stride, happy: happy ? 1 : 0, look });
+    const paintCat = catStyle === 'chibi' ? drawChibiCat : drawCat;
+    paintCat(context, { walking, stride, happy: happy ? 1 : 0, look });
     context.restore();
     if (happy) {
       const lift = motion.matches ? 2 : 5 * (1 - (affectionEnds - now) / 1150);

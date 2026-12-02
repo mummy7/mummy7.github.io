@@ -80,3 +80,70 @@ window.drawCat = (() => {
     ctx.restore();
   };
 })();
+
+// A front-facing kitten. The short body leaves most of the silhouette to the face.
+window.drawChibiCat = (() => {
+  const face = new Path2D(`
+    M -28 -4 C -29 -10 -27 -15 -26 -18
+    C -28 -27 -27 -33 -24 -33 Q -20 -34 -12 -25
+    Q 0 -29 12 -25 Q 19 -32 23 -32
+    C 27 -32 27 -25 26 -17 Q 29 -11 29 -4
+    C 32 7 23 15 10 17 Q 0 19 -12 17
+    C -23 15 -31 10 -28 -4 Z`);
+  const tummy = new Path2D('M -18 -25 Q 0 -32 17 -24 Q 23 -19 23 -10 Q 23 -2 15 -2 L -16 -2 Q -27 -4 -24 -13 Q -23 -20 -18 -25 Z');
+  const smile = new Path2D('M -5 5 Q -3 9 0 5 Q 3 9 5 5');
+  const pleasedEyes = new Path2D('M -17 -3 Q -13 -10 -8 -4 M 8 -4 Q 13 -10 17 -3');
+  const blush = new Path2D('M -22 1 l -1 3 M -18 2 l -1 3 M 19 2 l -1 3 M 23 1 l -1 3');
+  const ink = '#151515';
+
+  return function drawChibiCat(ctx, { walking, stride, happy, look }) {
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const step = walking ? Math.sin(stride) : 0;
+    const lift = walking ? Math.abs(step) * 2 : 0;
+    function oval(x, y, rx, ry, color) {
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.ellipse(x, y, rx, ry, 0, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 6.5;
+    ctx.beginPath();
+    ctx.moveTo(-16, -8);
+    ctx.bezierCurveTo(-28, -6, -37, -15, -34, -23 + step * 3);
+    ctx.quadraticCurveTo(-32, -29 + step * 3, -29, -24 + step * 3);
+    ctx.stroke();
+    oval(-10 - step * 3, -3 - Math.max(0, step) * 3, 7, 3.5, ink);
+    oval(10 + step * 3, -3 + Math.min(0, step) * 3, 7, 3.5, ink);
+    ctx.translate(0, -lift);
+    ctx.fillStyle = ink;
+    ctx.fill(tummy);
+
+    ctx.translate(1 + (walking ? 3 : 0), -31);
+    ctx.rotate(happy ? -0.13 : look * 0.045 + step * 0.035);
+    ctx.fill(face);
+    if (happy) {
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      ctx.stroke(pleasedEyes);
+    } else {
+      for (const eye of [-12, 12]) {
+        oval(eye, -4, 6.6, 7.6, '#fff');
+        const pupil = eye * 0.91 + look * 1.3;
+        oval(pupil, -3.8, 4.7, 6.2, ink);
+        oval(pupil - 1.5, -6.8, 1.8, 1.8, '#fff');
+      }
+    }
+    oval(0, 1.8, 2, 1.45, '#ddd');
+    ctx.strokeStyle = '#ddd';
+    ctx.lineWidth = 1.25;
+    ctx.stroke(smile);
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = 1.5;
+    ctx.stroke(blush);
+    ctx.restore();
+  };
+})();
